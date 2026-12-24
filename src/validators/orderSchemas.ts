@@ -51,14 +51,14 @@ export const reviewSchema = z
 export const serialParams = z.object({ serialNumber: serial });
 export const cartParams = z.object({ productId: objectId });
 export const webhookSchema = z.looseObject({
-  order_id: z.string().max(60),
-  status_code: z.string().max(5),
-  gross_amount: z.string().max(20),
+  order_id: z.string().min(1).max(150),
+  status_code: z.string().max(10),
+  gross_amount: z.string().max(30),
   signature_key: z.string().length(128),
-  transaction_status: z.string().max(30),
-  fraud_status: z.string().optional(),
-  transaction_id: z.string().optional(),
-  payment_type: z.string().optional(),
+  transaction_status: z.string().max(50),
+  fraud_status: z.string().nullish(),
+  transaction_id: z.string().nullish(),
+  payment_type: z.string().nullish(),
 });
 
 export type CheckoutInput = z.infer<typeof checkoutSchema>;
