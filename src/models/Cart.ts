@@ -1,29 +1,22 @@
-import mongoose from 'mongoose';
+import { Schema, model } from 'mongoose';
 
-const cartItemSchema = new mongoose.Schema({
-  productId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Product', // Relasi ke koleksi Product
-    required: true,
-  },
-  quantity: {
-    type: Number,
-    required: true,
-    min: [1, 'Kuantitas minimal adalah 1'],
-  },
-});
-
-const cartSchema = new mongoose.Schema(
+const cartSchema = new Schema(
   {
-    userId: {
-      type: String, 
-      required: true,
-      unique: true,
-      // Bisa berisi UUID (Guest ID) dari localStorage frontend, atau User ID asli jika ada sistem login
+    userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, unique: true },
+    items: {
+      type: [
+        new Schema(
+          {
+            productId: { type: Schema.Types.ObjectId, ref: 'Product', required: true },
+            quantity: { type: Number, required: true, min: 1, max: 100 },
+          },
+          { _id: false },
+        ),
+      ],
+      default: [],
     },
-    items: [cartItemSchema],
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
-export default mongoose.model('Cart', cartSchema);
+export const Cart = model('Cart', cartSchema);

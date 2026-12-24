@@ -1,35 +1,44 @@
 {
-  "name": "be",
-  "version": "1.0.0",
+  "name": "squidnet-commerce-be",
+  "version": "2.0.0",
+  "private": true,
   "type": "module",
-  "main": "index.js",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "tsx watch src/index.ts",
+    "typecheck": "tsc --noEmit",
     "build": "tsc",
     "start": "node dist/index.js",
     "seed": "tsx src/scripts/seed.ts",
-    "unseed": "tsx src/scripts/seed.ts --unseed"
+    "test:oversell": "tsx src/scripts/oversellTest.ts"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "description": "",
   "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
+    "argon2": "^0.45.3",
+    "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
-    "dotenv": "^17.4.2",
-    "express": "^5.2.1",
-    "express-rate-limit": "^8.5.2",
-    "mongoose": "^9.7.0",
-    "morgan": "^1.11.0",
-    "zod": "^3.25.76"
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "file-type": "^22.4.0",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.6",
+    "multer": "^2.5.0",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
-    "@types/morgan": "^1.9.10",
-    "@types/node": "^25.9.2",
-    "tsx": "^4.22.4",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.3"
   }
 }

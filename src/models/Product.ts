@@ -1,53 +1,47 @@
-import mongoose from 'mongoose';
+import { Schema, model, type InferSchemaType, type HydratedDocument } from 'mongoose';
+import { CATEGORIES } from '../constants/catalog.js';
 
-const productSchema = new mongoose.Schema(
+const rupiah = { type: Number, required: true, min: 0, validate: Number.isInteger };
+const count = { type: Number, default: 0, min: 0, validate: Number.isInteger };
+const positive = { type: Number, required: true, min: 0 };
+
+const productSchema = new Schema(
   {
-    name: {
-      type: String,
-      required: [true, 'Nama produk wajib diisi'],
-      trim: true,
-    },
-    slug: {
-      type: String,
+    sku: { type: String, required: true, unique: true, uppercase: true, trim: true },
+    name: { type: String, required: true, trim: true },
+    slug: { type: String, required: true, unique: true, lowercase: true },
+    category: { type: String, enum: CATEGORIES, required: true },
+    brand: { type: String, required: true, trim: true },
+    shortCaption: { type: String, required: true, trim: true },
+    detailedDescription: { type: String },
+    costPrice: { ...rupiah, select: false },
+    sellingPrice: rupiah,
+    // Hanya inventoryService yang boleh mengubah dua field ini.
+    stockOnHand: count,
+    stockReserved: count,
+    minStockThreshold: count,
+    requiresSerialNumber: { type: Boolean, required: true },
+    weightGrams: positive,
+    dimensions: {
+      _id: false,
+      type: new Schema({ lengthCm: positive, widthCm: positive, heightCm: positive }, { _id: false }),
       required: true,
-      unique: true, // Untuk URL yang SEO-friendly (misal: /produk/mouse-logitech-g102)
     },
-    category: {
-      type: String,
-      required: true,
-      enum: ['Toko Elektronik', 'Layanan Warnet', 'Servis Elektronik'], 
+    images: {
+      type: [new Schema({ url: { type: String, required: true }, storagePath: { type: String, required: true } }, { _id: false })],
+      default: [],
     },
-    price: {
-      type: Number,
-      required: [true, 'Harga wajib diisi'],
-      min: 0,
-    },
-    stock: {
-      type: Number,
-      required: true,
-      default: 0, // Jika layanannya adalah "Paket Warnet", stok bisa diset ke angka besar atau di-bypass
-    },
-    imageUrl: {
-      type: String,
-      required: true, // Link gambar produk
-    },
-    // Fitur yang kamu minta:
-    shortCaption: {
-      type: String,
-      required: [true, 'Caption singkat wajib diisi'],
-      maxLength: 150, // Dibatasi agar UI card tidak berantakan
-      // Contoh: "Mouse gaming ringan dengan sensor 8000 DPI."
-    },
-    detailedDescription: {
-      type: String,
-      // Contoh: Spesifikasi lengkap, dimensi, garansi, dll.
-    },
-    isActive: {
-      type: Boolean,
-      default: true, // Untuk menyembunyikan produk yang sudah tidak dijual tanpa menghapus datanya
-    }
+    specs: { type: Map, of: Schema.Types.Mixed, default: {} },
+    isActive: { type: Boolean, default: true },
   },
-  { timestamps: true } // Otomatis menambahkan createdAt & updatedAt
+  { timestamps: true, toObject: { virtuals: true } },
 );
 
-export default mongoose.model('Product', productSchema);
+productSchema.virtual('availableStock').get(function () {
+  return (this.stockOnHand ?? 0) - (this.stockReserved ?? 0);
+});
+productSchema.index({ isActive: 1, category: 1, brand: 1, sellingPrice: 1 });
+productSchema.index({ isActive: 1, createdAt: -1 });
+
+export type ProductDoc = HydratedDocument<InferSchemaType<typeof productSchema>> & { availableStock: number };
+export const Product = model('Product', productSchema);

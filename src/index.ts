@@ -1,42 +1,25 @@
-import express from 'express';
-import cors from 'cors';
+import { app } from './app.js';
+import { connectDB, disconnectDB } from './config/db.js';
+import { env } from './config/env.js';
+import { logger } from './config/logger.js';
 
-import dotenv from 'dotenv';
-dotenv.config();
+async function main(): Promise<void> {
+  await connectDB();
+  const server = app.listen(env.PORT, () => logger.info(`Server berjalan di port ${env.PORT}`));
 
-import connectDB from './config/db.js';
-import productRoutes from './routes/productRoutes.js';
-import cartRoutes from './routes/cartRoutes.js';
-import checkoutRoutes from './routes/checkoutRoutes.js';
-import { errorHandler } from './middleware/errorHandler.js';
-import orderRoutes from './routes/orderRoutes.js';
+  const shutdown = (signal: string) => {
+    logger.info({ signal }, 'Mematikan server');
+    server.close(async () => {
+      await disconnectDB();
+      process.exit(0);
+    });
+    setTimeout(() => process.exit(1), 10_000).unref();
+  };
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
+}
 
-
-const app = express();
-
-app.use(cors({
-  origin: process.env.ALLOWED_ORIGIN || 'http://localhost:3000',
-  methods: ['GET', 'POST', 'PUT', 'DELETE'],
-}));
-
-app.use(express.json());
-
-connectDB();
-
-// Routes
-app.use('/api/products', productRoutes);
-app.use('/api/cart', cartRoutes);
-app.use('/api/checkout', checkoutRoutes);
-app.use('/api/orders', orderRoutes);
-
-
-app.get('/', (req, res) => {
-  res.send('API Warnet Squid.Net berjalan lancar! 🦑');
-});
-
-app.use(errorHandler);
-
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`🚀 Server berjalan di port ${PORT}`);
+main().catch((err) => {
+  logger.fatal({ err }, 'Gagal memulai server');
+  process.exit(1);
 });

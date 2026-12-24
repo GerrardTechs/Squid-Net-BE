@@ -1,36 +1,15 @@
-import type { Request, Response, NextFunction } from 'express';
-import { z, ZodSchema } from 'zod';
+import type { RequestHandler } from 'express';
+import type { ZodType } from 'zod';
 
 /**
- * Reusable validation middleware.
- * Validasi req.body menggunakan Zod schema yang diberikan.
- * Jika gagal, langsung return 400 dengan pesan error yang bersih.
- *
- * Cara pakai di routes:
- *   router.post('/add', validate(addToCartSchema), addToCart);
+ * body -> req.body; params hanya divalidasi; query -> res.locals.query
+ * (req.query di Express 5 adalah getter). Error Zod ditangani errorHandler.
  */
-export const validate = (schema: ZodSchema) => {
-  return (req: Request, res: Response, next: NextFunction): void => {
-    const result = schema.safeParse(req.body);
-
-    if (!result.success) {
-      // Ambil semua pesan error dari Zod dan format jadi array yang bersih
-      const errors = result.error.errors.map((err) => ({
-        field: err.path.join('.'),  // contoh: "customerDetails.phoneNumber"
-        message: err.message,
-      }));
-
-      res.status(400).json({
-        success: false,
-        message: 'Data yang dikirim tidak valid.',
-        errors,
-      });
-      return;
-    }
-
-    // Ganti req.body dengan data yang sudah diparse & di-sanitize Zod
-    // (trim whitespace, default values, dll sudah diterapkan)
-    req.body = result.data;
+export const validate =
+  (schema: ZodType, source: 'body' | 'query' | 'params' = 'body'): RequestHandler =>
+  (req, res, next) => {
+    const data = schema.parse(req[source] ?? {});
+    if (source === 'body') req.body = data;
+    if (source === 'query') res.locals.query = data;
     next();
   };
-};

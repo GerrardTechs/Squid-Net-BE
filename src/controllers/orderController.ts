@@ -1,65 +1,35 @@
-import type { Request, Response, NextFunction } from 'express';
-import Order from '../models/Order.js';
+import type { Request, Response } from 'express';
+import * as orders from '../services/orderService.js';
+import { sendSuccess } from '../utils/apiResponse.js';
+import type { OrderListQuery } from '../validators/orderSchemas.js';
 
-/**
- * GET /api/orders/:orderId
- * Mengambil detail satu order berdasarkan ID.
- * Digunakan oleh halaman sukses checkout & tracking pesanan di FE.
- */
-export const getOrderById = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
-): Promise<void> => {
-  try {
-    const { orderId } = req.params;
+type IdRequest = Request<{ id: string }>;
+const viewer = (req: { user?: Request['user']; ip?: string | undefined }) => ({
+  id: req.user!.id,
+  role: req.user!.role,
+  ipAddress: req.ip,
+});
 
-    const order = await Order.findById(orderId)
-      .populate('items.product', 'name imageUrl slug') // ambil data produk yang masih ada
-      .lean();
-
-    if (!order) {
-      res.status(404).json({ success: false, message: 'Order tidak ditemukan.' });
-      return;
-    }
-
-    res.status(200).json({ success: true, data: order });
-  } catch (error) {
-    // Tangkap CastError jika orderId bukan format ObjectId yang valid
-    if ((error as any).name === 'CastError') {
-      res.status(400).json({ success: false, message: 'Format ID order tidak valid.' });
-      return;
-    }
-    next(error);
-  }
-};
-
-/**
- * GET /api/orders/user/:userId
- * Mengambil semua order milik seorang guest berdasarkan userId (UUID).
- * Digunakan oleh halaman riwayat pesanan di FE.
- * Diurutkan dari yang terbaru.
- */
-export const getOrdersByUser = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
-): Promise<void> => {
-  try {
-    const { userId } = req.params;
-
-    const orders = await Order.find({ userId })
-      .select('items totalAmount status paymentMethod createdAt') // field yang cukup untuk list view
-      .populate('items.product', 'name imageUrl')
-      .sort({ createdAt: -1 }) // terbaru di atas
-      .lean();
-
-    res.status(200).json({
-      success: true,
-      count: orders.length,
-      data: orders,
-    });
-  } catch (error) {
-    next(error);
-  }
-};
+export async function myOrders(req: Request, res: Response) {
+  const { items, meta } = await orders.listOrders(res.locals.query as OrderListQuery, viewer(req), true);
+  sendSuccess(res, items, { meta });
+}
+export async function allOrders(req: Request, res: Response) {
+  const { items, meta } = await orders.listOrders(res.locals.query as OrderListQuery, viewer(req), false);
+  sendSuccess(res, items, { meta });
+}
+export async function getOrder(req: IdRequest, res: Response) {
+  sendSuccess(res, await orders.getOrder(req.params.id, viewer(req)));
+}
+export async function bySerial(req: Request<{ serialNumber: string }>, res: Response) {
+  sendSuccess(res, await orders.findBySerial(req.params.serialNumber.trim().toUpperCase(), viewer(req)));
+}
+export async function cancel(req: IdRequest, res: Response) {
+  sendSuccess(res, await orders.cancelOrder(req.params.id, viewer(req), req.body.note), { message: 'Order dibatalkan.' });
+}
+export async function updateStatus(req: IdRequest, res: Response) {
+  sendSuccess(res, await orders.updateStatus(req.params.id, req.body, viewer(req)), { message: 'Status diperbarui.' });
+}
+export async function resolveReview(req: IdRequest, res: Response) {
+  sendSuccess(res, await orders.resolveReview(req.params.id, req.body, viewer(req)), { message: 'Peninjauan disimpan.' });
+}

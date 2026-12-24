@@ -1,0 +1,13 @@
+export const AUDIT_ACTIONS = [
+  'PRICE_UPDATE',
+  'PRODUCT_DELETE',
+  'STOCK_ADJUSTMENT',
+  'ORDER_STATUS_UPDATE',
+  'SERIAL_NUMBER_ASSIGNED',
+  'ROLE_CHANGE',
+  'USER_CREATE',
+  'USER_STATUS_CHANGE',
+  'PAYMENT_ANOMALY',
+  'REFUND_MARKED',
+] as const;
+export type AuditAction = (typeof AUDIT_ACTIONS)[number];
