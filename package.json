@@ -12,6 +12,7 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "seed": "tsx src/scripts/seed.ts",
+    "seed:demo": "tsx src/scripts/seed.ts --demo",
     "test:oversell": "tsx src/scripts/oversellTest.ts"
   },
   "dependencies": {

@@ -1,3 +1,4 @@
+import { ServiceTicket } from '../models/ServiceTicket.js';
 import { Order } from '../models/Order.js';
 import type { Role } from '../constants/roles.js';
 import { TRANSITIONS } from '../constants/orderStatus.js';
@@ -105,6 +106,9 @@ export async function updateStatus(id: string, input: StatusInput, viewer: Viewe
         if (serials.length) assigned.push({ productId, serialNumbers: serials });
       }
       if (given.size > 0) throw new AppError(400, 'Ada produk yang bukan bagian order ini.', 'INVALID_SERIALS');
+      if (await ServiceTicket.exists({ serialKeys: { $in: serialKeys } }).session(session)) {
+        throw new AppError(409, 'Serial number sudah terpasang di unit servis.', 'DUPLICATE_SERIAL');
+      }
       order.serialKeys = serialKeys;
     }
 

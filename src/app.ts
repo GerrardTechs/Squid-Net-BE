@@ -18,6 +18,11 @@ import checkoutRoutes from './routes/checkoutRoutes.js';
 import internalRoutes from './routes/internalRoutes.js';
 import orderRoutes from './routes/orderRoutes.js';
 import webhookRoutes from './routes/webhookRoutes.js';
+import adminServiceRoutes from './routes/adminServiceRoutes.js';
+import auditLogRoutes from './routes/auditLogRoutes.js';
+import reportRoutes from './routes/reportRoutes.js';
+import serviceRoutes from './routes/serviceRoutes.js';
+import serviceTicketRoutes from './routes/serviceTicketRoutes.js';
 import healthRoutes from './routes/healthRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import { AppError } from './utils/AppError.js';
@@ -43,7 +48,7 @@ app.use(
       return callback(new AppError(403, 'Origin tidak diizinkan.', 'ORIGIN_NOT_ALLOWED'));
     },
     credentials: true,
-    methods: ['GET', 'POST', 'PATCH', 'DELETE'],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key'],
   }),
 );
@@ -65,6 +70,11 @@ app.use('/api/stock', stockRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/checkout', checkoutRoutes);
 app.use('/api/orders', orderRoutes);
+app.use('/api/services', serviceRoutes);
+app.use('/api/admin/services', adminServiceRoutes);
+app.use('/api/service-tickets', serviceTicketRoutes);
+app.use('/api/reports', reportRoutes);
+app.use('/api/audit-logs', auditLogRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

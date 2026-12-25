@@ -1,4 +1,4 @@
-# Panduan menjalankan SquidNet Commerce BE (Batch 1-3)
+# Panduan menjalankan SquidNet Commerce BE (lengkap)
 
 ## A. Siapkan layanan
 1. **Node.js 22+** (`node -v`).
@@ -53,7 +53,7 @@ Contoh body checkout:
 - Jalankan sekali manual; respons harus 200. Aktifkan notifikasi kegagalan.
 
 ## F. Sebelum menerima uang asli
-- Selesaikan Batch 3B dan 4, sambungkan FE, ulangi uji bagian C di server deploy.
+- Sambungkan FE, lalu ulangi uji bagian C di server deploy.
 - Pakai instance Render berbayar dan jadwalkan `mongodump` harian.
 - Ganti ke key Midtrans Production, `MIDTRANS_IS_PRODUCTION=true`, dan set Notification URL di dashboard Production.
 - Lakukan satu transaksi kecil sungguhan dari awal sampai selesai.
@@ -63,3 +63,8 @@ Contoh body checkout:
   misalnya dibayar setelah order ditutup. Refund dilakukan manual di Midtrans, lalu tandai lewat
   `PATCH /api/orders/:id/payment-review`.
 - Cancel order oleh admin setelah `PAID`/`PACKING` mengembalikan stok; refund tetap manual.
+
+## Servis PC/Laptop
+Pelanggan booking, teknisi mengisi penawaran, pelanggan menyetujui atau menolak, lalu bayar lewat Midtrans saat
+`READY_FOR_PICKUP`. Tidak ada DP dan belum ada pencatatan bayar tunai. `npm run seed` mengisi 4 layanan contoh:
+sesuaikan harganya. `npm run seed:demo` menambah produk contoh (development saja).

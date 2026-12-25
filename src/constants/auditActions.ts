@@ -9,5 +9,7 @@ export const AUDIT_ACTIONS = [
   'USER_STATUS_CHANGE',
   'PAYMENT_ANOMALY',
   'REFUND_MARKED',
+  'SERVICE_STATUS_UPDATE',
+  'SERVICE_CATALOG_CHANGE',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
