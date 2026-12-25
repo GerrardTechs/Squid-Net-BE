@@ -33,12 +33,12 @@ export async function removeImages(paths: string[]): Promise<void> {
   if (error) logger.error({ err: error, paths }, 'Gagal menghapus gambar di storage');
 }
 
-export async function uploadImages(productId: string, files: Express.Multer.File[]): Promise<StoredImage[]> {
+export async function uploadImages(folder: string, files: Express.Multer.File[]): Promise<StoredImage[]> {
   const typed = await Promise.all(files.map(async (f) => ({ buffer: f.buffer, ...(await detectImage(f.buffer)) })));
   const uploaded: StoredImage[] = [];
   try {
     for (const { buffer, ext, mime } of typed) {
-      const storagePath = `products/${productId}/${randomUUID()}.${ext}`;
+      const storagePath = `${folder}/${randomUUID()}.${ext}`;
       const { error } = await bucket().upload(storagePath, buffer, { contentType: mime, cacheControl: '31536000' });
       if (error) {
         logger.error({ err: error }, 'Upload ke storage gagal');
@@ -51,4 +51,10 @@ export async function uploadImages(productId: string, files: Express.Multer.File
     throw err;
   }
   return uploaded;
+}
+
+export async function uploadSingle(folder: string, file: Express.Multer.File | undefined): Promise<StoredImage> {
+  if (!file) throw new AppError(400, 'Tidak ada file di field "image".', 'NO_FILE');
+  const [image] = await uploadImages(folder, [file]);
+  return image!;
 }

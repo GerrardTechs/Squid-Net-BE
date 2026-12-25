@@ -13,6 +13,7 @@ const schema = new Schema(
     basePrice: money, // estimasi "mulai dari"
     diagnosisFee: money, // ditagih bila penawaran ditolak
     estimatedDays: { type: Number, required: true, min: 1 },
+    image: { type: new Schema({ url: String, storagePath: String }, { _id: false }) },
     isActive: { type: Boolean, default: true },
   },
   { timestamps: true },

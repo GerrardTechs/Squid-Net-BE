@@ -8,7 +8,7 @@ export const auditQuery = paginationQuery.extend({
   action: z.enum(AUDIT_ACTIONS).optional(),
   actorId: objectId.optional(),
   targetId: objectId.optional(),
-  targetCollection: z.enum(['users', 'products', 'orders', 'servicecatalogs', 'servicetickets']).optional(),
+  targetCollection: z.enum(['users', 'products', 'orders', 'servicecatalogs', 'servicetickets', 'banners']).optional(),
   from: date,
   to: date,
 });

@@ -60,6 +60,17 @@ Role: C=CUSTOMER, S=STAFF_GUDANG, T=TEKNISI, A=ADMIN. List memakai `?page&limit`
 
 (Path `/:id/...` di atas berawalan /api/service-tickets.)
 
+## Banner & gambar layanan
+| Endpoint | Role | Body |
+|---|---|---|
+| GET /api/banners | publik | banner aktif yang sudah bergambar, urut sortOrder |
+| GET, POST /api/admin/banners | A | title, subtitle?, linkUrl? (/path atau https), sortOrder?, isActive? |
+| PATCH, DELETE /api/admin/banners/:id | A | |
+| POST /api/admin/banners/:id/image | A | form-data `image` (mengganti gambar lama) |
+| POST, DELETE /api/admin/services/:id/image | A | form-data `image` |
+
+Ukuran banner yang disarankan 1600x600, maks 2 MB.
+
 ## Sistem
 | Endpoint | Akses |
 |---|---|

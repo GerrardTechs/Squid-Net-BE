@@ -155,7 +155,7 @@ export async function addImages(id: string, files: Express.Multer.File[]) {
   const limitError = () => new AppError(409, `Maksimal ${MAX_IMAGES} gambar per produk.`, 'IMAGE_LIMIT');
   if (current.images.length + files.length > MAX_IMAGES) throw limitError();
 
-  const images = await uploadImages(id, files);
+  const images = await uploadImages(`products/${id}`, files);
   try {
     // Guard jumlah diulang secara atomik untuk upload yang berbarengan.
     const result = await Product.updateOne(

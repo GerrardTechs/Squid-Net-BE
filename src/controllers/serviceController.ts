@@ -31,6 +31,13 @@ export async function remove(req: IdRequest, res: Response) {
   sendSuccess(res, await catalog.updateService(req.params.id, { isActive: false }, viewer(req)));
 }
 
+export async function setImage(req: IdRequest, res: Response) {
+  sendSuccess(res, await catalog.setImage(req.params.id, req.file, viewer(req)), { message: 'Gambar layanan disimpan.' });
+}
+export async function removeImage(req: IdRequest, res: Response) {
+  sendSuccess(res, await catalog.removeImage(req.params.id, viewer(req)), { message: 'Gambar layanan dihapus.' });
+}
+
 export async function book(req: Request, res: Response) {
   sendSuccess(res, await tickets.createTicket(req.body, viewer(req)), { status: 201, message: 'Booking servis dibuat.' });
 }

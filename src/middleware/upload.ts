@@ -2,6 +2,11 @@ import multer from 'multer';
 import { env } from '../config/env.js';
 import { AppError } from '../utils/AppError.js';
 
+export const uploadSingleImage = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: env.UPLOAD_MAX_BYTES, files: 1, fields: 0 },
+}).single('image'); // isi file divalidasi di storageService
+
 export const uploadProductImages = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: env.UPLOAD_MAX_BYTES, files: 4, fields: 0 },

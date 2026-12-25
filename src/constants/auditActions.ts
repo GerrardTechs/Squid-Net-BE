@@ -11,5 +11,6 @@ export const AUDIT_ACTIONS = [
   'REFUND_MARKED',
   'SERVICE_STATUS_UPDATE',
   'SERVICE_CATALOG_CHANGE',
+  'BANNER_CHANGE',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
