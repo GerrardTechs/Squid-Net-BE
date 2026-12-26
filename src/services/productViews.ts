@@ -12,7 +12,12 @@ export function toPublicView(doc: unknown) {
     brand: p.brand,
     shortCaption: p.shortCaption,
     detailedDescription: p.detailedDescription ?? null,
+    condition: p.condition ?? 'Baru / Segel (100%)',
     sellingPrice: p.sellingPrice,
+    isPromo: Boolean(p.isPromo),
+    promoPrice: p.promoPrice ?? null,
+    promoStart: p.promoStart ? new Date(p.promoStart).toISOString() : null,
+    promoEnd: p.promoEnd ? new Date(p.promoEnd).toISOString() : null,
     availableStock: p.availableStock,
     requiresSerialNumber: p.requiresSerialNumber,
     weightGrams: p.weightGrams,
@@ -41,5 +46,11 @@ export function toStockView(doc: unknown) {
 
 export function toAdminView(doc: unknown) {
   const p = doc as ProductDoc;
-  return { ...toPublicView(p), ...toStockView(p), costPrice: p.costPrice, createdAt: p.createdAt, updatedAt: p.updatedAt };
+  return {
+    ...toPublicView(p),
+    ...toStockView(p),
+    costPrice: p.costPrice,
+    createdAt: p.createdAt,
+    updatedAt: p.updatedAt,
+  };
 }

@@ -6,6 +6,9 @@ const rupiah = z.number().int().min(0).max(1_000_000_000);
 const stock = z.number().int().min(0).max(100_000);
 const size = z.number().positive().max(1000);
 const bool = z.enum(['true', 'false']).transform((v) => v === 'true');
+const optionalDate = z
+  .preprocess((v) => (v === '' || v === null || v === undefined ? null : v), z.coerce.date().nullable())
+  .optional();
 
 // Tanpa default di sini: default pada skema update akan menimpa data lama.
 const fields = z.object({
@@ -15,8 +18,13 @@ const fields = z.object({
   brand: z.string().trim().min(1).max(60),
   shortCaption: z.string().trim().min(3).max(200),
   detailedDescription: z.string().trim().max(5000).optional(),
+  condition: z.string().trim().min(2).max(100).optional(),
   costPrice: rupiah,
   sellingPrice: rupiah.min(1),
+  isPromo: z.boolean().optional(),
+  promoPrice: rupiah.nullable().optional(),
+  promoStart: optionalDate,
+  promoEnd: optionalDate,
   minStockThreshold: stock,
   requiresSerialNumber: z.boolean().optional(),
   weightGrams: z.number().int().positive().max(200_000),

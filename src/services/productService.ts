@@ -102,9 +102,18 @@ export async function update(id: string, input: UpdateProductInput, actor: Actor
   await withTransaction(async (session) => {
     const product = await Product.findById(id).select('+costPrice').session(session);
     if (!product) throw notFound();
-    const before = { sellingPrice: product.sellingPrice, costPrice: product.costPrice };
+    const before = {
+      sellingPrice: product.sellingPrice,
+      costPrice: product.costPrice,
+      isPromo: product.isPromo,
+      promoPrice: product.promoPrice,
+    };
     product.set(input);
-    const priceChanged = product.isModified('sellingPrice') || product.isModified('costPrice');
+    const priceChanged =
+      product.isModified('sellingPrice') ||
+      product.isModified('costPrice') ||
+      product.isModified('isPromo') ||
+      product.isModified('promoPrice');
     await product.save({ session });
     if (priceChanged) {
       await recordAudit(
@@ -114,7 +123,12 @@ export async function update(id: string, input: UpdateProductInput, actor: Actor
           targetCollection: 'products',
           targetId: id,
           before,
-          after: { sellingPrice: product.sellingPrice, costPrice: product.costPrice },
+          after: {
+            sellingPrice: product.sellingPrice,
+            costPrice: product.costPrice,
+            isPromo: product.isPromo,
+            promoPrice: product.promoPrice,
+          },
           ipAddress: actor.ipAddress,
         },
         session,
@@ -157,7 +171,6 @@ export async function addImages(id: string, files: Express.Multer.File[]) {
 
   const images = await uploadImages(`products/${id}`, files);
   try {
-    // Guard jumlah diulang secara atomik untuk upload yang berbarengan.
     const result = await Product.updateOne(
       { _id: id, [`images.${MAX_IMAGES - images.length}`]: { $exists: false } },
       { $push: { images: { $each: images } } },
@@ -171,7 +184,10 @@ export async function addImages(id: string, files: Express.Multer.File[]) {
 }
 
 export async function removeImage(id: string, storagePath: string) {
-  const result = await Product.updateOne({ _id: id, 'images.storagePath': storagePath }, { $pull: { images: { storagePath } } });
+  const result = await Product.updateOne(
+    { _id: id, 'images.storagePath': storagePath },
+    { $pull: { images: { storagePath } } },
+  );
   if (result.modifiedCount === 0) throw new AppError(404, 'Gambar tidak ditemukan.', 'IMAGE_NOT_FOUND');
   await removeImages([storagePath]);
   return getById(id);

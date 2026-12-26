@@ -2,7 +2,7 @@ import { Types } from 'mongoose';
 import { env } from '../config/env.js';
 import { Cart } from '../models/Cart.js';
 import { Order, type OrderDoc } from '../models/Order.js';
-import { Product } from '../models/Product.js';
+import { getEffectivePrice, Product } from '../models/Product.js';
 import { AppError } from '../utils/AppError.js';
 import { generateOrderNumber } from '../utils/orderNumber.js';
 import { withTransaction } from '../utils/withTransaction.js';
@@ -45,14 +45,15 @@ function createPendingOrder(userId: string, key: string, input: CheckoutInput) {
         },
         session,
       );
-      // Harga selalu diambil dari DB.
+      // Harga selalu diambil dari DB (otomatis pakai promoPrice jika promo aktif).
       const p = await Product.findById(productId).select('+costPrice').session(session).orFail();
+      const effectivePrice = getEffectivePrice(p);
       items.push({
         productId: p._id,
         productName: p.name,
         sku: p.sku,
         costPrice: p.costPrice,
-        sellingPrice: p.sellingPrice,
+        sellingPrice: effectivePrice,
         quantity,
         requiresSerialNumber: p.requiresSerialNumber,
       });
@@ -85,7 +86,6 @@ function createPendingOrder(userId: string, key: string, input: CheckoutInput) {
 }
 
 async function placeOrder(userId: string, key: string, input: CheckoutInput) {
-  // Pemulihan bila proses sebelumnya mati di tengah jalan.
   const previous = await Order.findOne({ userId, idempotencyKey: key });
   if (previous) {
     if (previous.midtransToken) return result(previous);

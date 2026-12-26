@@ -29,6 +29,8 @@ import healthRoutes from './routes/healthRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import { AppError } from './utils/AppError.js';
 
+import { publicArenaRouter, adminArenaRouter } from './routes/arenaRoutes.js';
+
 export const app = express();
 
 app.set('trust proxy', env.TRUST_PROXY);
@@ -79,6 +81,8 @@ app.use('/api/admin/services', adminServiceRoutes);
 app.use('/api/service-tickets', serviceTicketRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/audit-logs', auditLogRoutes);
+app.use('/api/arenas', publicArenaRouter);
+app.use('/api/admin/arenas', adminArenaRouter);
 
 app.use(notFound);
 app.use(errorHandler);

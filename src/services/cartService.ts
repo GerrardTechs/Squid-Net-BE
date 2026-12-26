@@ -1,5 +1,5 @@
 import { Cart } from '../models/Cart.js';
-import { Product, type ProductDoc } from '../models/Product.js';
+import { getEffectivePrice, Product, type ProductDoc } from '../models/Product.js';
 import { AppError } from '../utils/AppError.js';
 import { withTransaction } from '../utils/withTransaction.js';
 
@@ -12,12 +12,15 @@ export async function getCart(userId: string) {
   const items = entries.map((entry) => {
     const p = byId.get(String(entry.productId));
     const available = p?.isActive ? p.availableStock : 0;
+    const effectivePrice = p ? getEffectivePrice(p) : 0;
     return {
       productId: String(entry.productId),
       name: p?.name ?? 'Produk tidak tersedia',
       slug: p?.slug ?? null,
       image: p?.images[0]?.url ?? null,
-      sellingPrice: p?.sellingPrice ?? 0,
+      originalPrice: p?.sellingPrice ?? 0,
+      sellingPrice: effectivePrice,
+      isPromoActive: Boolean(p && effectivePrice < p.sellingPrice),
       quantity: entry.quantity,
       availableStock: available,
       isAvailable: available >= entry.quantity,
