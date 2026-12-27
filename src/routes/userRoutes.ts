@@ -12,4 +12,5 @@ router.get('/', validate(listUsersQuery, 'query'), users.list);
 router.post('/', validate(createUserSchema), users.create);
 router.patch('/:id/role', validate(idParams, 'params'), validate(changeRoleSchema), users.changeRole);
 router.patch('/:id/status', validate(idParams, 'params'), validate(changeStatusSchema), users.changeStatus);
+router.delete('/:id', validate(idParams, 'params'), users.deleteUser);
 export default router;

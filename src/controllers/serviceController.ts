@@ -4,6 +4,7 @@ import * as tickets from '../services/ticketService.js';
 import { payTicket, resolveTicketReview } from '../services/servicePaymentService.js';
 import { sendSuccess } from '../utils/apiResponse.js';
 import type { TicketListQuery } from '../validators/serviceSchemas.js';
+import { ServiceCatalog } from '../models/ServiceCatalog.js';
 
 type IdRequest = Request<{ id: string }>;
 const viewer = (req: { user?: Request['user']; ip?: string | undefined }) => ({
@@ -27,8 +28,13 @@ export async function create(req: Request, res: Response) {
 export async function update(req: IdRequest, res: Response) {
   sendSuccess(res, await catalog.updateService(req.params.id, req.body, viewer(req)));
 }
+
 export async function remove(req: IdRequest, res: Response) {
-  sendSuccess(res, await catalog.updateService(req.params.id, { isActive: false }, viewer(req)));
+  const deleted = await ServiceCatalog.findByIdAndDelete(req.params.id);
+  if (!deleted) {
+    return res.status(404).json({ success: false, message: 'Layanan tidak ditemukan.' });
+  }
+  return sendSuccess(res, { id: req.params.id }, { message: 'Layanan dihapus permanen.' });
 }
 
 export async function setImage(req: IdRequest, res: Response) {
