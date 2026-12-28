@@ -11,15 +11,29 @@ const notFound = () => new AppError(404, 'Banner tidak ditemukan.', 'BANNER_NOT_
 
 const audit = (actor: Actor, id: string, before: unknown, after: unknown, session: ClientSession) =>
   recordAudit(
-    { actorId: actor.id, action: 'BANNER_CHANGE', targetCollection: 'banners', targetId: id, before, after, ipAddress: actor.ipAddress },
+    {
+      actorId: actor.id,
+      action: 'BANNER_CHANGE',
+      targetCollection: 'banners',
+      targetId: id,
+      before,
+      after,
+      ipAddress: actor.ipAddress,
+    },
     session,
   );
 
 export const listPublic = () =>
-  Banner.find({ isActive: true, 'image.url': { $exists: true } })
+  Banner.find({
+    isActive: true,
+    $or: [
+      { placement: 'ANNOUNCEMENT' },
+      { 'image.url': { $exists: true, $nin: [null, ''] } },
+    ],
+  })
     .sort({ sortOrder: 1, createdAt: -1 })
-    .limit(10)
-    .select('title subtitle linkUrl image.url sortOrder')
+    .limit(30)
+    .select('title subtitle linkUrl placement badge endDate image.url sortOrder isActive')
     .lean();
 
 export const listAll = () => Banner.find().sort({ sortOrder: 1, createdAt: -1 }).limit(100).lean();
