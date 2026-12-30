@@ -1,3 +1,4 @@
+import https from 'node:https';
 import { env } from '../config/env.js';
 import { AppError } from '../utils/AppError.js';
 
@@ -11,6 +12,38 @@ export type FeedbackPayload = {
   location?: string;
   message: string;
 };
+
+function postJsonIpv4(url: string, payload: unknown): Promise<{ status: number; body: string }> {
+  return new Promise((resolve, reject) => {
+    const data = JSON.stringify(payload);
+    const req = https.request(
+      url,
+      {
+        method: 'POST',
+        family: 4, // Paksa IPv4 agar tidak ETIMEDOUT di Render
+        timeout: 10000,
+        headers: {
+          'Content-Type': 'application/json',
+          'Content-Length': Buffer.byteLength(data),
+        },
+      },
+      (res) => {
+        let body = '';
+        res.on('data', (chunk) => {
+          body += chunk;
+        });
+        res.on('end', () => resolve({ status: res.statusCode ?? 0, body }));
+      },
+    );
+
+    req.on('timeout', () => {
+      req.destroy(new Error('Telegram request timeout'));
+    });
+    req.on('error', reject);
+    req.write(data);
+    req.end();
+  });
+}
 
 export async function sendFeedbackToTelegram(data: FeedbackPayload) {
   if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) {
@@ -37,17 +70,17 @@ export async function sendFeedbackToTelegram(data: FeedbackPayload) {
     `<i>Dikirim pada ${waktu} WIB</i>`,
   ];
 
-  const res = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
+  const { status, body } = await postJsonIpv4(
+    `https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`,
+    {
       chat_id: env.TELEGRAM_CHAT_ID,
       text: lines.join('\n'),
       parse_mode: 'HTML',
-    }),
-  });
+    },
+  );
 
-  if (!res.ok) {
+  if (status < 200 || status >= 300) {
+    console.error('Telegram API error:', status, body);
     throw new AppError(502, 'Gagal meneruskan laporan ke grup admin.', 'TELEGRAM_SEND_FAILED');
   }
 }
