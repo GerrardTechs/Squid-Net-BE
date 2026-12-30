@@ -31,6 +31,8 @@ const schema = z
     CRON_SECRET: z.string().min(32),
     CRON_BATCH_SIZE: z.coerce.number().int().min(1).max(100).default(20),
     UPLOAD_MAX_BYTES: z.coerce.number().int().positive().max(5_242_880).default(2_097_152),
+    TELEGRAM_BOT_TOKEN: z.string().optional().default(''),
+    TELEGRAM_CHAT_ID: z.string().optional().default(''),
   })
   .refine((e) => e.JWT_ACCESS_SECRET !== e.JWT_REFRESH_SECRET, {
     path: ['JWT_REFRESH_SECRET'],

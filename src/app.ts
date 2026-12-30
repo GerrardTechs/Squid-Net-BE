@@ -28,6 +28,7 @@ import bannerRoutes from './routes/bannerRoutes.js';
 import healthRoutes from './routes/healthRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import { AppError } from './utils/AppError.js';
+import feedbackRoutes from './routes/feedbackRoutes.js';
 
 import { publicArenaRouter, adminArenaRouter } from './routes/arenaRoutes.js';
 
@@ -83,6 +84,7 @@ app.use('/api/reports', reportRoutes);
 app.use('/api/audit-logs', auditLogRoutes);
 app.use('/api/arenas', publicArenaRouter);
 app.use('/api/admin/arenas', adminArenaRouter);
+app.use('/api/feedback', feedbackRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
